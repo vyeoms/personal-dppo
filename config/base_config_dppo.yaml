@@ -1,0 +1,63 @@
+# DPPO Configuration
+
+# Model Architecture
+backbone:
+  architecture: "policy_mlp"
+  init_kwargs:
+    action_dim: 6      # overridden at runtime from env
+    obs_dim: 17         # overridden at runtime from env
+    hidden_dim: 256
+    num_layers: 4
+    time_emb_dim: 64
+
+# Diffusion Process
+diffusion:
+  type: "ddpm"
+  init_kwargs:
+    num_steps: 20
+    schedule: "linear"
+    beta_start: 1e-4
+    beta_end: 0.02
+
+# Sampler
+sampler:
+  num_denoising_steps: 20   # must match diffusion.init_kwargs.num_steps
+
+# Critic
+critic:
+  hidden_dim: 256
+  num_layers: 3
+
+# RL — conservative defaults for DPPO-d (chain log-probs are higher-variance
+# than single-step Gaussian policies, so smaller lr / fewer epochs / tighter clip)
+rl:
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_eps: 0.1
+  ppo_epochs: 5
+  batch_size: 64
+  max_grad_norm: 0.5
+  rollout_steps: 2048
+  clip_actions: 1.0
+  target_kl: 1.0
+
+# Training
+training:
+  random_seed: 42
+  total_timesteps: 1000000
+  lr_actor: 3e-5
+  lr_critic: 1e-4
+  pretrained_path: null    # path to BC checkpoint (e.g. ./checkpoints/bc/bc_pretrained.pt)
+
+# Environment
+env:
+  name: "HalfCheetah-v4"
+
+# Logging
+logging:
+  log_freq: 10
+  save_freq: 100
+  checkpoint_dir: "./checkpoints/dppo"
+  wandb:
+    track: false
+    project: "dppo"

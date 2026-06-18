@@ -1,0 +1,44 @@
+# Behavior Cloning Configuration
+
+# Model Architecture
+backbone:
+  architecture: "policy_mlp"
+  init_kwargs:
+    action_dim: 6      # overridden at runtime from env
+    obs_dim: 17         # overridden at runtime from env
+    hidden_dim: 256
+    num_layers: 4
+    time_emb_dim: 64
+
+# Diffusion Process (must match DPPO config for fine-tuning)
+diffusion:
+  type: "ddpm"
+  init_kwargs:
+    num_steps: 20
+    schedule: "linear"
+    beta_start: 1e-4
+    beta_end: 0.02
+
+# Training
+training:
+  random_seed: 42
+  lr: 3e-4
+  batch_size: 256
+  epochs: 200
+  min_snr_gamma: 5.0
+
+# Demonstration data
+data:
+  num_rollouts: 100
+  # Set to load pre-collected demonstrations instead of random rollouts.
+  # File should contain {'obs': Tensor, 'actions': Tensor}.
+  demo_path: null
+
+# Environment
+env:
+  name: "HalfCheetah-v4"
+
+# Logging
+logging:
+  log_freq: 10
+  checkpoint_dir: "./checkpoints/bc"
